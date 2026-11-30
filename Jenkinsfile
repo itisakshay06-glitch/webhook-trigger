@@ -1,25 +1,46 @@
+
 pipeline {
     agent any
+
+    environment {
+        PYTHON = 'C:\\Users\\STUDENT\\AppData\\Local\\Programs\\Python\\Python313\\python.exe'
+    }
 
     stages {
         stage('Checkout Source Code') {
             steps {
-                echo 'Pulling code from Git repository...'
+                echo 'Fetching source code from GitHub...'
                 checkout scm
             }
         }
 
-        stage('Build & Execute Script') {
+        stage('Environment Validation') {
             steps {
-                echo 'Running first.py...'
-                bat 'python first.py'
+                bat '"%PYTHON%" --version'
+            }
+        }
+
+        stage('Build and Syntax Check') {
+            steps {
+                bat '"%PYTHON%" -m py_compile first.py'
+            }
+        }
+
+        stage('Automated Testing') {
+            steps {
+                bat '"%PYTHON%" -m unittest discover -v'
+            }
+        }
+
+        stage('Application Execution') {
+            steps {
+                bat '"%PYTHON%" first.py'
             }
         }
 
         stage('Code Stability Check') {
             steps {
-                echo 'Verifying pipeline execution...'
-                bat 'echo "Python script executed successfully!"'
+                echo 'All build and test stages completed successfully!'
             }
         }
     }
@@ -30,6 +51,9 @@ pipeline {
         }
         failure {
             echo 'FAILURE: Pipeline failed. Check build logs.'
+        }
+        always {
+            echo 'Jenkins CI execution completed.'
         }
     }
 }
